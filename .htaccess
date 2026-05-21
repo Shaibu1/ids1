@@ -1,0 +1,41 @@
+# IDS System - Apache Configuration
+
+# Prevent directory listing
+Options -Indexes
+
+# Deny access to sensitive files
+<FilesMatch "\.(sql|log|md|gitignore)$">
+    Require all denied
+</FilesMatch>
+
+# Deny access to config and includes directories
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Protect config directory
+    RewriteRule ^config/ - [F,L]
+
+    # Protect includes directory
+    RewriteRule ^includes/ - [F,L]
+
+    # Protect logs directory
+    RewriteRule ^logs/ - [F,L]
+
+    # Protect templates directory from direct access
+    RewriteRule ^templates/ - [F,L]
+</IfModule>
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "DENY"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# PHP settings
+<IfModule mod_php.c>
+    php_value session.cookie_httponly 1
+    php_value session.use_only_cookies 1
+    php_value session.cookie_samesite Strict
+</IfModule>
